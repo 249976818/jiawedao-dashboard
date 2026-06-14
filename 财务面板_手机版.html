@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>家·味道财务面板</title>
+<style>
+    :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #1a1a2e;
+        --text2: #5a5a6e;
+        --text3: #8a8a9e;
+        --green: #00b894;
+        --greenbg: #e8f8f5;
+        --red: #ff7675;
+        --redbg: #ffeaea;
+        --orange: #fdcb6e;
+        --orangebg: #fff8e6;
+        --blue: #74b9ff;
+        --bluebg: #eaf4ff;
+        --purple: #a29bfe;
+        --purplebg: #f0eeff;
+        --border: #e8e8ef;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding-bottom: 80px;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+    
+    /* Header */
+    .header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: white;
+        padding: 20px 16px 24px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    .header-top {
+        display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header .sub { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+    .header .badge {
+        background: rgba(255,255,255,0.15);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+    }
+    
+    /* Big KPI */
+    .big-kpi {
+        background: var(--card);
+        margin: 16px;
+        border-radius: 16px;
+        padding: 20px 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        text-align: center;
+    }
+    .big-kpi .label { font-size: 13px; color: var(--text3); margin-bottom: 8px; }
+    .big-kpi .value { font-size: 36px; font-weight: 800; color: var(--green); letter-spacing: -1px; }
+    .big-kpi .meta {
+        display: flex; justify-content: center; gap: 20px;
+        margin-top: 12px; font-size: 13px; color: var(--text2);
+    }
+    .big-kpi .meta span strong { color: var(--text); }
+    
+    /* Progress bar */
+    .progress-wrap {
+        margin: 16px;
+        background: var(--card);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .progress-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 10px;
+    }
+    .progress-header .title { font-size: 14px; font-weight: 600; }
+    .progress-header .pct { font-size: 14px; font-weight: 700; color: var(--orange); }
+    .progress-bar {
+        height: 12px;
+        background: #eee;
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+    }
+    .progress-bar .fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--green), var(--blue));
+        border-radius: 6px;
+        transition: width 0.6s ease;
+    }
+    .progress-bar .marker {
+        position: absolute;
+        top: -4px;
+        width: 2px;
+        height: 20px;
+        background: var(--red);
+        border-radius: 1px;
+    }
+    .progress-bar .marker-label {
+        position: absolute;
+        top: -22px;
+        font-size: 10px;
+        color: var(--red);
+        transform: translateX(-50%);
+        font-weight: 600;
+    }
+    .progress-sub {
+        display: flex; justify-content: space-between;
+        margin-top: 8px; font-size: 11px; color: var(--text3);
+    }
+    
+    /* Grid Cards */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 0 16px 16px;
+    }
+    .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .card .icon {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+    .card .icon.green { background: var(--greenbg); }
+    .card .icon.red { background: var(--redbg); }
+    .card .icon.blue { background: var(--bluebg); }
+    .card .icon.orange { background: var(--orangebg); }
+    .card .label { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+    .card .value { font-size: 20px; font-weight: 700; color: var(--text); }
+    .card .delta {
+        font-size: 11px;
+        margin-top: 4px;
+        font-weight: 600;
+    }
+    .delta.up { color: var(--green); }
+    .delta.down { color: var(--red); }
+    
+    /* Section */
+    .section {
+        margin: 0 16px 16px;
+        background: var(--card);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .section-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    /* Chart */
+    .chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 140px;
+        padding: 10px 0 0;
+        position: relative;
+    }
+    .chart-bar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+    .chart-bar .bar {
+        width: 100%;
+        border-radius: 6px 6px 0 0;
+        min-height: 4px;
+        transition: height 0.4s ease;
+    }
+    .chart-bar .bar.green { background: linear-gradient(to top, var(--green), #55efc4); }
+    .chart-bar .bar.red { background: linear-gradient(to top, var(--red), #fab1a0); }
+    .chart-bar .label { font-size: 10px; color: var(--text3); }
+    .chart-bar .val { font-size: 9px; color: var(--text2); font-weight: 600; }
+    
+    /* Alert */
+    .alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+    .alert:last-child { margin-bottom: 0; }
+    .alert.warn { background: var(--orangebg); color: #8a6d3b; }
+    .alert.danger { background: var(--redbg); color: #c0392b; }
+    .alert.info { background: var(--bluebg); color: #2c5aa0; }
+    .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    
+    /* Dish List */
+    .dish-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .dish-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .dish-rank {
+        width: 28px; height: 28px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 700;
+        flex-shrink: 0;
+    }
+    .dish-rank.top { background: var(--orangebg); color: #d35400; }
+    .dish-rank.mid { background: var(--border); color: var(--text2); }
+    .dish-info { flex: 1; }
+    .dish-name { font-size: 14px; font-weight: 600; }
+    .dish-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .dish-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        margin-left: 4px;
+    }
+    .dish-badge.bbq { background: #fff3e0; color: #e67e22; }
+    .dish-badge.feature { background: #e8f8f5; color: var(--green); }
+    .dish-badge.local { background: #eaf4ff; color: var(--blue); }
+    .dish-amt { font-size: 15px; font-weight: 700; color: var(--text); text-align: right; }
+    .dish-amt .qty { font-size: 11px; color: var(--text3); font-weight: 400; }
+    
+    /* Bottom nav */
+    .bottom-nav {
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-around;
+        padding: 8px 0 12px;
+        z-index: 100;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 10px;
+        color: var(--text3);
+    }
+    .nav-item .icon { font-size: 20px; }
+    .nav-item.active { color: var(--green); font-weight: 600; }
+    
+    /* Print */
+    @media print {
+        body { background: white; padding-bottom: 0; }
+        .bottom-nav { display: none; }
+        .header { position: static; }
+    }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-top">
+        <div>
+            <h1>🏠 家·味道</h1>
+            <div class="sub">财务面板 · 2026-06-01 至 2026-06-13</div>
+        </div>
+        <div class="badge">试营业</div>
+    </div>
+</div>
+
+<!-- Big Revenue -->
+<div class="big-kpi">
+    <div class="label">累计营收（13天）</div>
+    <div class="value">¥15,950.00</div>
+    <div class="meta">
+        <span><strong>438</strong> 单</span>
+        <span>客单 <strong>¥36.42</strong></span>
+        <span>日均 <strong>¥1,329</strong></span>
+    </div>
+</div>
+
+<!-- Progress: vs Safety Line -->
+<div class="progress-wrap">
+    <div class="progress-header">
+        <span class="title">日均营收 vs 安全线</span>
+        <span class="pct">33.2%</span>
+    </div>
+    <div class="progress-bar">
+        <div class="fill" style="width: 33.2%;"></div>
+        <div class="marker" style="left: 100%;">
+            <span class="marker-label">¥4,000</span>
+        </div>
+    </div>
+    <div class="progress-sub">
+        <span>日均 ¥1,329</span>
+        <span>安全线 ¥4,000</span>
+    </div>
+</div>
+
+<!-- 4 KPI Cards -->
+<div class="grid-2">
+    <div class="card">
+        <div class="icon green">📈</div>
+        <div class="label">近7日平均</div>
+        <div class="value">¥1,812</div>
+        <div class="delta up">↑ 趋势向好</div>
+    </div>
+    <div class="card">
+        <div class="icon red">📦</div>
+        <div class="label">采购支出</div>
+        <div class="value">¥15,448</div>
+        <div class="delta down">7天 ¥2,207/天</div>
+    </div>
+    <div class="card">
+        <div class="icon blue">📋</div>
+        <div class="label">菜单动销</div>
+        <div class="value">56/61</div>
+        <div class="delta up">51项需补成本</div>
+    </div>
+    <div class="card">
+        <div class="icon orange">⚠️</div>
+        <div class="label">售价异常</div>
+        <div class="value">2项</div>
+        <div class="delta down">牛腩-10元 · 虾仁-11元</div>
+    </div>
+</div>
+
+<!-- 7-Day Trend -->
+<div class="section">
+    <div class="section-title">📊 7日营收趋势</div>
+    <div class="chart">
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 71.57313707451702%"></div>
+            <div class="val">¥1,556</div>
+            <div class="label">06-07</div>
+        </div>
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 77.36890524379025%"></div>
+            <div class="val">¥1,682</div>
+            <div class="label">06-08</div>
+        </div>
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 85.46458141674333%"></div>
+            <div class="val">¥1,858</div>
+            <div class="label">06-09</div>
+        </div>
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 78.0128794848206%"></div>
+            <div class="val">¥1,696</div>
+            <div class="label">06-10</div>
+        </div>
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 75.80496780128794%"></div>
+            <div class="val">¥1,648</div>
+            <div class="label">06-11</div>
+        </div>
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 95.12419503219871%"></div>
+            <div class="val">¥2,068</div>
+            <div class="label">06-12</div>
+        </div>
+
+        <div class="chart-bar">
+            <div class="bar red" style="height: 100.0%"></div>
+            <div class="val">¥2,174</div>
+            <div class="label">06-13</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Alerts -->
+<div class="section">
+    <div class="section-title">🚨 待处理事项</div>
+    <div class="alert warn">
+        <span class="alert-icon">⚠️</span>
+        <div>51个销售项目无成本数据，毛利无法核算，需尽快补录</div>
+    </div>
+    <div class="alert danger">
+        <span class="alert-icon">🔴</span>
+        <div>古法牛腩煲实际均价¥58（标准¥68），清炒虾仁均价¥30.95（标准¥42），优惠券拉低实收</div>
+    </div>
+    <div class="alert warn">
+        <span class="alert-icon">⚠️</span>
+        <div>5道菜单菜品零销售：腊味猪头肉、五花肉片、烤生蚝、鸭肠、面包片（均为烧烤类）</div>
+    </div>
+    <div class="alert info">
+        <span class="alert-icon">ℹ️</span>
+        <div>银行到账T+1验证通过，6月10日差¥3.89为手续费，规律正常</div>
+    </div>
+</div>
+
+<!-- Top Dishes -->
+<div class="section">
+    <div class="section-title">🏆 销售 Top 5</div>
+
+    <div class="dish-item">
+        <div class="dish-rank top">1</div>
+        <div class="dish-info">
+            <div class="dish-name">
+                羊肉串
+                <span class="dish-badge bbq">烧烤</span>
+            </div>
+            <div class="dish-meta">202 份 · 6/1-6/13</div>
+        </div>
+        <div class="dish-amt">
+            ¥783.28
+            <div class="qty">202份</div>
+        </div>
+    </div>
+
+    <div class="dish-item">
+        <div class="dish-rank top">2</div>
+        <div class="dish-info">
+            <div class="dish-name">
+                鲜炒农家走地鸡
+                <span class="dish-badge local">小土菜</span>
+            </div>
+            <div class="dish-meta">8 份 · 6/1-6/13</div>
+        </div>
+        <div class="dish-amt">
+            ¥536.00
+            <div class="qty">8份</div>
+        </div>
+    </div>
+
+    <div class="dish-item">
+        <div class="dish-rank top">3</div>
+        <div class="dish-info">
+            <div class="dish-name">
+                牛肉串
+                <span class="dish-badge bbq">烧烤</span>
+            </div>
+            <div class="dish-meta">100 份 · 6/1-6/13</div>
+        </div>
+        <div class="dish-amt">
+            ¥476.26
+            <div class="qty">100份</div>
+        </div>
+    </div>
+
+    <div class="dish-item">
+        <div class="dish-rank mid">4</div>
+        <div class="dish-info">
+            <div class="dish-name">
+                秘制香辣虾
+                <span class="dish-badge feature">特色菜</span>
+            </div>
+            <div class="dish-meta">9 份 · 6/1-6/13</div>
+        </div>
+        <div class="dish-amt">
+            ¥432.00
+            <div class="qty">9份</div>
+        </div>
+    </div>
+
+    <div class="dish-item">
+        <div class="dish-rank mid">5</div>
+        <div class="dish-info">
+            <div class="dish-name">
+                腊味三绝
+                <span class="dish-badge local">小土菜</span>
+            </div>
+            <div class="dish-meta">8 份 · 6/1-6/13</div>
+        </div>
+        <div class="dish-amt">
+            ¥380.36
+            <div class="qty">8份</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Purchase -->
+<div class="section">
+    <div class="section-title">📦 采购概况</div>
+    <div style="font-size: 14px; line-height: 2; color: var(--text2);">
+        <div>采购周期：<strong style="color:var(--text)">06-08 至 06-14</strong></div>
+        <div>采购笔数：<strong style="color:var(--text)">245 笔</strong></div>
+        <div>采购总额：<strong style="color:var(--text)">¥15,447.83</strong></div>
+        <div style="margin-top: 8px; font-size: 12px;">
+            <span style="color: var(--text3);">主要供应商：</span>
+            肖克友蔬菜店, 刘老三干调, 豫湘缘, 众有食品
+        </div>
+    </div>
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+    <div class="nav-item active">
+        <span class="icon">📊</span>
+        <span>概览</span>
+    </div>
+    <div class="nav-item">
+        <span class="icon">📈</span>
+        <span>趋势</span>
+    </div>
+    <div class="nav-item">
+        <span class="icon">🍽️</span>
+        <span>菜品</span>
+    </div>
+    <div class="nav-item">
+        <span class="icon">📦</span>
+        <span>采购</span>
+    </div>
+</div>
+
+<div style="text-align: center; padding: 20px 16px 40px; font-size: 11px; color: var(--text3);">
+    家·味道土菜小馆 · 数据以收银系统为准 · 生成于 2026-06-14
+</div>
+
+</body>
+</html>
